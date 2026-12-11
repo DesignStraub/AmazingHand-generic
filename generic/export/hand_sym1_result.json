@@ -57,8 +57,8 @@
  },
  "volumen_mm3": {
   "handplatte": 31975,
-  "handwurzel": 40982,
-  "abdeckung": 3722,
+  "handwurzel": 35705,
+  "abdeckung": 2852,
   "original_handplatte": 29062
  },
  "huelle_mm": {
@@ -72,17 +72,17 @@
   ],
   "handwurzel": [
    -27.0,
-   -40.64,
+   -34.8,
    0.0,
-   40.55,
-   40.64,
+   33.69,
+   34.8,
    20.71
   ]
  },
  "mittelzelle_asymmetrie_mm3": 1270.7,
  "platte_spiegel_abweichung_mm3": 0.0,
- "wurzel_spiegel_abweichung_mm3": -0.0,
- "platte_wurzel_mm3": 2.18,
+ "wurzel_spiegel_abweichung_mm3": 0.0,
+ "platte_wurzel_mm3": 0.13,
  "kollision_neu_mm3": {
   "mittel SCS0009 / Platte": 0.14,
   "aussen_R SCS0009 / Platte": 0.05,
@@ -135,5 +135,51 @@
   ]
  },
  "daumenschrauben_neigung_grad": 6.0,
- "wurzel_min_boden_mm": 1.0
+ "wurzel_min_boden_mm": 1.0,
+ "schalen": {
+  "volumen_mm3": {
+   "handflaechenschale": 28298,
+   "handrueckenschale": 22879,
+   "handwurzel": 35705,
+   "abdeckung": 2852,
+   "fensterdeckel": 3485
+  },
+  "klumpen": {
+   "handflaechenschale": 1,
+   "handrueckenschale": 1,
+   "handwurzel": 1,
+   "abdeckung": 1,
+   "fensterdeckel": 1
+  },
+  "haelften_plus_minus_y_mm3": {
+   "handflaechenschale": 7.0,
+   "handrueckenschale": -0.0
+  },
+  "abdeckung_spiegel_modulmitte_mm3": 0.52,
+  "wand_bei_z14_mm": [
+   1.5,
+   1.59,
+   2.66
+  ],
+  "fensterdeckel_flaechen": 20,
+  "fensterdeckel_kanten_unter_0.05mm": 0,
+  "fensterdeckel_offene_kanten": 0,
+  "fensteroeffnung_punkte": 591,
+  "fensterdeckel_spalt_aussen_mm": {
+   "min": 0.3,
+   "median": 0.3,
+   "max": 0.31
+  },
+  "kollision_teile_mm3": {
+   "handwurzel / handplatte": 0.13
+  },
+  "kollision_module_mm3": {},
+  "deckel_spiel": {
+   "aussen_0.2": 2.78,
+   "aussen_0.35": 17.86,
+   "innen_0.25": 0.54,
+   "innen_0.4": 4.86
+  },
+  "fehlgeschlagen": []
+ }
 }

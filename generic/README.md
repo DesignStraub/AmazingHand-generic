@@ -27,6 +27,19 @@ The original hand has separate parts for the left and the right hand (`R-`/`L-Ha
   still fits), cable hole Ø 20 in the centre, and **two thumb seats**.
 - **Re-pluggable thumb.** The thumb is the same finger module. The free seat gets a cover. The cover is the same part on
   both sides.
+- **Generic shells.** Palm shell and back shell are made from `R-Palm_Shell` / `R-Top_Shell`: turned with the hand, the
+  +y half mirrored, so the palm shell has **two thumb windows** and fits both hands. Above z 14 mm they are the original
+  surfaces. Below, the bottom is new (the original would stand crooked after the 6° turn): a vertical rim and a lip
+  under the wrist base as in the original; the palm shell is held by 4 screws from below, the back shell by 2 bosses with
+  screws from the back.
+- **Window cap.** The free thumb window is closed by a cap that is **flush** with the shell (it continues the shell's
+  outer surface, gap 0.3 mm all around). It has a plug in the window and a lip behind it; the lip sits in a rebate that
+  **both** windows get, so the shell stays one part. The cap comes as a **mirrored pair** (right hand / left hand): the
+  shell around the window is curved and not mirror-symmetric (up to 4.7 mm off), so one cap for both sides would stick
+  out or leave gaps. It is the only side-specific part.
+- **Window wall straight.** In the original the window gets narrower towards the inside. The cap is put in from the
+  inside, so its plug must pass the narrowest point; the window wall is therefore straight (in the insertion direction)
+  down to the rebate. Otherwise the gap outside would be 0.5–1.1 mm.
 - A finger module on the left side is the same module **rotated, not mirrored**: servo 1 and servo 2 swap sides. The
   software handles this (see below).
 
@@ -52,12 +65,22 @@ See [`generic_hand.toml`](generic_hand.toml).
 | Thumb (right and left) vs. hand plate, wrist base, cover | 0 |
 | Two thumbs at the same time | not possible (9.6), only one thumb by design |
 | Floor of the thumb servo pocket | 1.0 mm, as in the original |
+| Shells, wrist base, hand plate, cover, window cap vs. each other | 0 (wrist base / hand plate 0.13: touching faces) |
+| Shells and window cap vs. all five module places (incl. the thumb of the other side) | 0 |
+| Every part one solid; STL files watertight | yes |
+| Shells: +y half vs. −y half | palm shell 7 mm³ (spread over the whole shell: spline rounding), back shell 0 |
+| Window cap: gap outside / play outwards / play inwards (onto the cover) | 0.30 mm / ~0.15 mm / ~0.25 mm |
+
+Volumes (mm³): palm shell 28 298, back shell 22 879, wrist base 35 705, hand plate 31 975, cover 2 852, window cap 3 485.
+
+## Assembly note
+
+Put the window cap into the free window **from the inside** before the palm shell goes on. Its lip sits in the
+rebate; below, it rests on the thumb seat cover, so it can move neither in nor out.
 
 ## Status: work in progress
 
 - **Not printed or tested yet.**
-- Shells (`Palm_Shell`, `Top_Shell`) are still the left/right originals; generic shells will follow.
-- The cover is a placeholder.
 - The front thumb screw exits inside the centring spigot (head in the Ø 34 bore). It still has to be checked against
   the arm flange.
 - To move the thumb, take the hand off the arm (all screws come from below).
@@ -67,9 +90,10 @@ See [`generic_hand.toml`](generic_hand.toml).
 
 | File | What |
 |---|---|
-| `cad/step/`, `cad/stl/` | `AmazingHand-generic_Hand_Plate`, `AmazingHand-generic_Wrist_Base`, `AmazingHand-generic_Thumb_Seat_Cover` (placeholder). Exported in assembly position (hand coordinates, mm); turn them for printing in your slicer. All other parts: the original files in `/cad` |
-| `hand_analyse.py` | Python (numpy, Pillow). Reads only the original STL and MuJoCo data of this repository and computes the layout → `export/hand_layout.json`, `export/hand_analyse.json` |
-| `hand_build.py`, `hand_shots.py` | Fusion 360 scripts that build the generic parts from the original STEP files and check them. Run inside Fusion: `HAND_DIR = '<path>/generic'; HAND_DAUMEN = 'R'  # or 'L'` and then `exec(open(HAND_DIR + '/hand_build.py', encoding='utf-8').read())` |
+| `cad/step/`, `cad/stl/` | `AmazingHand-generic_` + `Hand_Plate`, `Wrist_Base`, `Thumb_Seat_Cover`, `Palm_Shell`, `Back_Shell`, `Window_Cap_Right_Hand`, `Window_Cap_Left_Hand`. Exported in assembly position (hand coordinates, mm); turn them for printing in your slicer. All other parts (finger modules): the original files in `/cad` |
+| `hand_analyse.py` | Python (numpy, Pillow). Reads only the original STL and MuJoCo data of this repository and computes the layout, including the shell contours for the new bottom → `export/hand_layout.json`, `export/hand_analyse.json` |
+| `hand_build.py`, `hand_schalen.py`, `hand_shots.py`, `hand_export.py` | Fusion 360 scripts that build the generic parts from the original STEP files (`hand_schalen.py`: shells and window cap, run by `hand_build.py`), check them, take the images and export STEP/STL. Run inside Fusion: `HAND_DIR = '<path>/generic'; HAND_DAUMEN = 'R'  # or 'L'` and then `exec(open(HAND_DIR + '/hand_build.py', encoding='utf-8').read())` (about 80 s) |
+| `hand_lauf.py` | Runs `hand_build.py` in steps of ~20 s, for script runners with a time limit (e.g. an MCP bridge); see the header of the file |
 | `export/` | Layout, check results (`hand_sym1_result.json` right, `..._L.json` left), images |
 
 Coordinates (mm): origin at the centre of the underside of the wrist base, z = hand axis towards the fingers,

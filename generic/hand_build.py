@@ -34,7 +34,7 @@ with open(OUT + '/hand_layout.json', encoding='utf-8') as f_:
     LAY = json.load(f_)
 for k_ in ('step_dir', 'asset_dir'):                 # in der Datei relativ zu export/
     LAY[k_] = os.path.normpath(os.path.join(OUT, LAY[k_]))
-VARIANT = 'sym1'
+VARIANT = globals().get('HAND_VARIANT', 'sym1')   # anderes Dokument (z. B. 'probe' zum Ausprobieren)
 DAUMEN = globals().get('HAND_DAUMEN', 'R')
 FREI = 'L' if DAUMEN == 'R' else 'R'
 STATUS = globals().get('HAND_STATUS')
@@ -412,8 +412,12 @@ def inv_starr(T):
 
 dk = box2(-14.0, 14.0, -48.85, 7.5, AUF - 2.5, AUF)
 minus(dk, [cyl((x, y, AUF - 4), (x, y, AUF + 1), SCHR_D / 2) for x, y in DS['loecher_xy']])
-T_rel = mm4(inv_starr(N['daumen_' + FREI]), N['daumen_' + DAUMEN])        # eingebauter Daumen im Rahmen des freien Sitzes
-frei_schnitt = [tf(cp(tb), T_rel) for n, tb in MOD_TB if n in ('SCS0009', 'Finger_Frame-1', 'Finger_Frame-2')]
+# Eingebauter Daumen im Rahmen des freien Sitzes, für beide Hände (rechts: Daumen R / Sitz L, links: Daumen L / Sitz R):
+# so ist die Abdeckung unabhängig von HAND_DAUMEN dasselbe Teil.
+frei_schnitt = []
+for a_s, b_s in (('R', 'L'), ('L', 'R')):
+    T_rel = mm4(inv_starr(N['daumen_' + b_s]), N['daumen_' + a_s])
+    frei_schnitt += [tf(cp(tb), T_rel) for n, tb in MOD_TB if n in ('SCS0009', 'Finger_Frame-1', 'Finger_Frame-2')]
 frei_schnitt += [tf(cp(a), SM) for a in frei_schnitt]
 SPIEL = 0.5                          # Spiel: Schnittkörper zusätzlich um ±0,5 mm je Achse verschoben abziehen
 for a in frei_schnitt:
@@ -423,6 +427,11 @@ for a in frei_schnitt:
         minus(dk, [tf(cp(a), T_)])
 deckel_lokal = dk
 deckel = tf(cp(deckel_lokal), N['daumen_' + FREI])
+
+# ================================================================ Schalen, Fensterdeckel (passt Handwurzel und Abdeckung an)
+SCHALEN = globals().get('HAND_SCHALEN', True)
+if SCHALEN:
+    exec(open(HERE + '/hand_schalen.py', encoding='utf-8').read())
 
 # ================================================================ Prüfungen
 status('Prüfungen')
@@ -483,7 +492,14 @@ RES['wurzel_min_boden_mm'] = round(min(bbox_mm(inter(cp(neg_R[1]), cp(unten)))[2
 
 # ================================================================ Körper anlegen
 status('Körper anlegen')
-for name, tb, ap in (('Handplatte sym1', plate, 'neu'), ('Handwurzel sym1', wurzel, 'neu'), ('Abdeckung Daumensitz sym1 (Platzhalter)', deckel, 'deckel')):
+KOERPER = [('Handplatte sym1', plate, 'neu'), ('Handwurzel sym1', wurzel, 'neu')]
+if SCHALEN:
+    RES['schalen'] = SCHALEN_RES
+    KOERPER += [('Abdeckung Daumensitz sym1', deckel, 'deckel'), ('Handflächenschale sym1', palm, 'pla'),
+                ('Handrückenschale sym1', top, 'pla'), (FDECKEL_NAME + ' sym1', fdeckel, 'pla')]
+else:
+    KOERPER += [('Abdeckung Daumensitz sym1 (Platzhalter)', deckel, 'deckel')]
+for name, tb, ap in KOERPER:
     b = root.bRepBodies.add(tb)
     b.name = name
     FARBE.append((b, ap))
@@ -496,8 +512,10 @@ for b, k in FARBE:
             n_farbe += 1
         except Exception:
             pass
-with open(OUT + '/hand_sym1_result.json', 'w', encoding='utf-8') as f_:
+with open(OUT + '/hand_sym1_result%s.json' % ('_L' if DAUMEN == 'L' else ''), 'w', encoding='utf-8') as f_:
     json.dump(RES, f_, indent=1, ensure_ascii=False)
 HAND_DONE = {'sekunden': round(time.time() - T0), 'netze': n_mesh, 'farben': '%d/%d' % (n_farbe, len(FARBE)), 'kollision_neu': RES['kollision_neu_mm3'],
              'asym_mittelzelle': RES['mittelzelle_asymmetrie_mm3']}
+if SCHALEN:
+    HAND_DONE['schalen'] = {k: SCHALEN_RES[k] for k in ('kollision_teile_mm3', 'kollision_module_mm3', 'klumpen', 'fehlgeschlagen')}
 status('fertig ' + json.dumps(HAND_DONE, ensure_ascii=False))

@@ -21,7 +21,7 @@ def _variant_of(d):
         return None
 
 
-doc = next((d for d in app.documents if _variant_of(d) == 'sym1'), None)
+doc = next((d for d in app.documents if _variant_of(d) == globals().get('HAND_VARIANT', 'sym1')), None)
 if doc is None:
     raise RuntimeError('Hand-Dokument (sym1) ist nicht offen – erst hand_build.py')
 doc.activate()
@@ -40,7 +40,13 @@ SHOTS = {   # Name: (Auge, Ziel, Bildwinkel, sichtbar: 'alles' | Körpernamen-An
     'wurzel_oben': ((60, 0, 650), (5, 0, 10), 10, ('Handwurzel', 'Abdeckung', 'daumen'), (1200, 1100)),
     'wurzel_schraeg': ((420, -300, 360), (5, 0, 12), 13, ('Handwurzel', 'Abdeckung', 'daumen', 'Handplatte'), (1300, 1100)),
     'flansch_unten': ((80, 0, -600), (0, 0, 5), 10, ('Handwurzel', 'Abdeckung'), (1100, 1100)),
+    # freies Daumenfenster mit Fensterdeckel (Seite folgt HAND_DAUMEN: Daumen R → Fenster −y)
+    'fensterdeckel': ((300, -560, 150), (12, -38, 42), 11, 'alles', (1300, 1100)),
+    'schalen_innen': ((60, 0, 650), (5, 0, 10), 13, ('Handflächenschale', 'Handrückenschale', 'Fensterdeckel', 'Abdeckung'), (1200, 1100)),
 }
+if seite == 'L':        # freies Fenster auf +y
+    e_, t_, *r_ = SHOTS['fensterdeckel']
+    SHOTS['fensterdeckel'] = ((e_[0], -e_[1], e_[2]), (t_[0], -t_[1], t_[2]), *r_)
 vp = app.activeViewport
 try:
     vp.visualStyle = adsk.core.VisualStyles.ShadedWithVisibleEdgesOnlyVisualStyle
@@ -74,7 +80,7 @@ done = []
 for name in globals().get('HAND_BILDER') or list(SHOTS):
     eye, tgt, pa, what, (w_, h_) = SHOTS[name]
     show(what)
-    up = (1, 0, 0) if name in ('wurzel_oben', 'flansch_unten') else (0, 0, 1)
+    up = (1, 0, 0) if name in ('wurzel_oben', 'flansch_unten', 'schalen_innen') else (0, 0, 1)
     aim(eye, tgt, pa, up)
     fn = os.path.join(REN, 'Hand_sym1_%s_%s.png' % (seite, name))
     vp.saveAsImageFile(fn, w_, h_)

@@ -162,6 +162,122 @@ def section(tri, axis, h):
     return loops
 
 
+# ------------------------------------------------------------------ Schalen: Wandkonturen fürs neue Unterteil
+SCHALE_ZC = 14.0                                # Schalen ab hier wie das Original (symmetrisch), darunter neu
+SCHALE_MITTE = (-3.0, 0.0)                      # Strahlen-Mittelpunkt der Konturen (in der Hand)
+SCHALE_DOM = ((-37.0, -26.0), 19.76, 12.4, 4.15)  # alter unterer Schraubdom der Rückenschale: x, |y|, z, r (wird neu gebaut)
+# Versätze der Innenkontur (innen +): Außenkante der Lippe, Platte der Handwurzel (0,4 Spiel), Innenkante der Lippe
+SCHALE_PEGEL = {'lippe_aussen': -0.5, 'platte': 0.4, 'lippe_innen': 9.5}
+
+
+def schnitt_segmente(tri, h):
+    """Schnitt eines Netzes mit z = h als lose Strecken (n, 2, 2)."""
+    d = tri[:, :, 2] - h
+    out = []
+    for t, dd in zip(tri, d):
+        pts = [(t[i] + dd[i] / (dd[i] - dd[j]) * (t[j] - t[i]))[:2] for i, j in ((0, 1), (1, 2), (2, 0)) if (dd[i] < 0) != (dd[j] < 0)]
+        if len(pts) == 2:
+            out.append(pts)
+    return np.array(out).reshape(-1, 2, 2)
+
+
+def schalen_konturen(palm, top):
+    """Konturen der symmetrischen Schalen bei z = SCHALE_ZC (Netze schon im Hand-System nach G): Außen- und Innenwand per
+    Strahlen (die zwei äußersten Treffer), daraus Versätze der Innenkontur (SCHALE_PEGEL). Symmetrisch = +y-Hälfte samt
+    Spiegelbild, wie die Schalen in Fusion."""
+    h = SCHALE_ZC + 0.05
+    segs = []
+    for nm, tri in (('palm', palm), ('top', top)):
+        s = schnitt_segmente(tri, h)
+        if nm == 'top':                               # alter Schraubdom (Fusion zieht dort einen Zylinder ab)
+            (x0, x1), yd, zd, rd = SCHALE_DOM
+            ry = math.sqrt(max(rd * rd - (h - zd) ** 2, 0.0))
+            m = s.mean(1)
+            s = s[~((m[:, 0] > x0) & (m[:, 0] < x1) & (np.abs(np.abs(m[:, 1]) - yd) < ry))]
+        segs.append(s)
+    s = np.concatenate(segs)
+    a, b = s[:, 0].copy(), s[:, 1].copy()
+    keep = (a[:, 1] >= 0) | (b[:, 1] >= 0)
+    a, b = a[keep], b[keep]
+    for p, q in ((a, b), (b, a)):                     # Strecken über y = 0 auf die +y-Seite kürzen
+        neg = p[:, 1] < 0
+        t = q[neg, 1] / (q[neg, 1] - p[neg, 1])
+        p[neg] = q[neg] + t[:, None] * (p[neg] - q[neg])
+    A = np.concatenate([a, a * [1, -1]]); B = np.concatenate([b, b * [1, -1]])
+    C = np.array(SCHALE_MITTE)
+    ang = np.radians(np.arange(0, 360, 0.5))
+    E = B - A
+    OUT, INN = np.full((len(ang), 2), np.nan), np.full((len(ang), 2), np.nan)
+    w = A - C
+    for k, t in enumerate(ang):
+        d = np.array([np.cos(t), np.sin(t)])
+        den = d[0] * E[:, 1] - d[1] * E[:, 0]
+        with np.errstate(divide='ignore', invalid='ignore'):
+            sr = (w[:, 0] * E[:, 1] - w[:, 1] * E[:, 0]) / den
+            u = (w[:, 0] * d[1] - w[:, 1] * d[0]) / den
+        ok = (np.abs(den) > 1e-12) & (u >= -1e-9) & (u <= 1 + 1e-9) & (sr > 0)
+        hs = np.sort(sr[ok])[::-1]
+        if len(hs) == 0:                              # Loch in der Wand (alte Schraubensenkung): unten auffüllen
+            continue
+        so = hs[0]
+        si = hs[1] if len(hs) > 1 else so - 1.8
+        if not (1.2 <= so - si <= 3.0):
+            si = so - 1.8
+        OUT[k], INN[k] = C + so * d, C + si * d
+    for Q in (OUT, INN):                               # Lücken über den Abstand vom Mittelpunkt
+        r = np.hypot(*(Q - C).T)
+        bad = np.isnan(r)
+        idx = np.arange(len(r))
+        r[bad] = np.interp(idx[bad], idx[~bad], r[~bad], period=len(r))
+        Q[:] = C + r[:, None] * np.c_[np.cos(ang), np.sin(ang)]
+
+    def glatt(P, n=2):
+        Q = P.copy()
+        for _ in range(n):
+            Q = (np.roll(Q, 1, 0) + 2 * Q + np.roll(Q, -1, 0)) / 4
+        return Q
+    OUT, INN = glatt(OUT), glatt(INN)
+    # vorzeichenbehafteter Abstand zur Innenkontur (innen +) auf einem Gitter, Pegel entlang derselben Strahlen
+    gx, gy = np.arange(-60, 60, 0.2), np.arange(-60, 60, 0.2)
+    X, Y = np.meshgrid(gx, gy, indexing='ij')
+    pts = np.c_[X.ravel(), Y.ravel()]
+    P0 = INN; EE = np.roll(INN, -1, 0) - P0; L2 = (EE ** 2).sum(1)
+    dmin = np.full(len(pts), 1e9)
+    wind = np.zeros(len(pts))
+    for i in range(len(P0)):
+        v = pts - P0[i]
+        uu = np.clip((v @ EE[i]) / L2[i], 0, 1)
+        dmin = np.minimum(dmin, np.hypot(*(v - uu[:, None] * EE[i]).T))
+        y0, y1 = P0[i, 1], P0[i, 1] + EE[i, 1]       # Strahl nach +x: Kreuzungen zählen (innen = ungerade)
+        cr = ((y0 <= pts[:, 1]) != (y1 <= pts[:, 1]))
+        with np.errstate(divide='ignore', invalid='ignore'):
+            xc = P0[i, 0] + (pts[:, 1] - y0) / (y1 - y0) * EE[i, 0]
+        wind += cr & (xc > pts[:, 0])
+    D = np.where(wind % 2 == 1, dmin, -dmin).reshape(X.shape)
+
+    def d_at(q):                                       # bilinear
+        fx = (q[:, 0] - gx[0]) / 0.2; fy = (q[:, 1] - gy[0]) / 0.2
+        i0 = np.clip(np.floor(fx).astype(int), 0, len(gx) - 2); j0 = np.clip(np.floor(fy).astype(int), 0, len(gy) - 2)
+        tx, ty = fx - i0, fy - j0
+        return (D[i0, j0] * (1 - tx) * (1 - ty) + D[i0 + 1, j0] * tx * (1 - ty) + D[i0, j0 + 1] * (1 - tx) * ty
+                + D[i0 + 1, j0 + 1] * tx * ty)
+    rr = np.arange(0.5, 58.0, 0.02)
+    res = {'zc': SCHALE_ZC, 'mitte': list(SCHALE_MITTE), 'out': OUT.round(3).tolist(), 'inn': INN.round(3).tolist()}
+    for nm, lv in SCHALE_PEGEL.items():
+        Q = []
+        for t in ang:
+            q = C + rr[:, None] * [np.cos(t), np.sin(t)]
+            dv = d_at(q) - lv
+            k = np.nonzero((dv[:-1] >= 0) & (dv[1:] < 0))[0]
+            k = k[-1] if len(k) else int(np.argmin(np.abs(dv)))
+            f = dv[k] / (dv[k] - dv[k + 1]) if k + 1 < len(dv) and dv[k] != dv[k + 1] else 0.0
+            Q.append(C + (rr[k] + f * (rr[1] - rr[0])) * np.array([np.cos(t), np.sin(t)]))
+        res[nm] = np.array(Q).round(3).tolist()
+    wd = np.hypot(*(OUT - INN).T)
+    res['wand_mm'] = [round(float(wd.min()), 2), round(float(np.median(wd)), 2), round(float(wd.max()), 2)]
+    return res
+
+
 # ------------------------------------------------------------------ Renderer (orthografisch, z-Puffer, Kanten)
 def cam(view, up):
     w = np.array(view, float); w /= np.linalg.norm(w)
@@ -315,6 +431,8 @@ def main():
         if d['circ'] and abs(2 * d['r'] - 2.8) < 0.15 and abs(abs(d['c'][1]) - 30.5) > 0.2:
             L = inv(F['daumen']) @ np.array([d['c'][0], d['c'][1], 17.2, 1.0])
             sitz_loecher.append(rnd(L[:2], 2))
+    SCH = schalen_konturen(apply(G, parts['R-Palm_Shell']), apply(G, parts['R-Top_Shell']))
+    res['schalen_wand_mm'] = SCH['wand_mm']
     lay = {
         'quelle': res['quelle'], 'step_dir': os.path.relpath(EXT + '/cad/step', OUT), 'asset_dir': os.path.relpath(MJ_R + '/assets', OUT), 'asset_m_zu_mm': 1000.0,
         'T_F1': rnd(TF1, 9), 'G': rnd(G, 9), 'dz': DZ, 'rahmen': {k: rnd(T, 9) for k, T in N.items()},
@@ -328,6 +446,7 @@ def main():
         'servo_lokal': {'koerper': [[-6.05, 6.05], [-10.72, 10.72], [-5.95, 17.35]], 'laschen': [[-6.05, 6.05], [-7.68, -6.07], [-10.65, 21.85]],
                         'dom': {'r': 6.0, 'y': [-14.53, -10.72]}, 'welle': {'r': 2.0, 'y': [-17.73, -14.53]}},
         'wurzel_boden': WURZEL_BODEN, 'tasche_boden': TASCHE_BODEN,
+        'schalen': SCH,                         # Wandkonturen bei z 14 fürs neue Unterteil der Schalen (hand_schalen.py)
     }
     res['symmetrisch']['daumensitz_loecher_lokal'] = sitz_loecher
     res['step_rahmen_abweichung_mm'] = bb_diff

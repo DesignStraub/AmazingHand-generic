@@ -542,6 +542,11 @@
    ]
   ]
  },
+ "schalen_wand_mm": [
+  1.5,
+  1.59,
+  2.66
+ ],
  "step_rahmen_abweichung_mm": {
   "Finger_Frame-1": 0.001,
   "Finger_Frame-2": 0.0,
