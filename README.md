@@ -1,3 +1,14 @@
+> **This is a fork: Amazing Hand – generic.**
+> We made the Amazing Hand **generic: one set of parts for the left and the right hand**, so separate left and right
+> models are no longer needed. The side is chosen only by plugging the thumb into the left or right seat and one
+> software setting. The finger modules are unchanged.
+> Details, parts, checks and status (work in progress, not printed yet): **[generic/](generic/README.md)**.
+> Original project and all credit for the hand design: [pollen-robotics/AmazingHand](https://github.com/pollen-robotics/AmazingHand).
+
+![Generic hand](generic/export/renders/Hand_generic_overview.png)
+
+---
+
 Project is licensed under [Apache 2.0](https://www.apache.org/licenses/LICENSE-2.0)
 
 

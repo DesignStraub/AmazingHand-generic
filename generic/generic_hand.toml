@@ -1,0 +1,60 @@
+# Amazing Hand – generic: left/right configuration (proposal)
+#
+# Both sides use the same parts. The side only decides which seat holds the thumb and how commands are sent to the
+# servos. Servo IDs belong to the place, not to the finger: moving the thumb needs no new IDs, and each module's
+# calibration stays valid (the module moves as a whole).
+#
+# Taken from the original demos and the MuJoCo model (read only): a finger = 2 x SCS0009, command per finger
+# (a1, a2) in degrees from the middle position; flex = a1 +, a2 -; sideways = both the same.
+# motor1 sits on module-x -6.05 (towards the thumb side for the index of the right hand), motor2 on module-x +6.05.
+# Both servo axes point to the back of the hand.
+
+[bus]
+protocol = "Feetech SCS (SCS0009), half-duplex TTL"
+baud = 1_000_000
+supply_v = 5.0                # SCS0009: 4.8-6.0 V; original: 5 V / 2 A for 8 servos
+
+# Places as in export/hand_layout.json. y + = thumb side of the right hand.
+[places.outer_plus]
+ids = [1, 2]                  # [motor1, motor2]
+frame = "aussen_R"            # (-11.5 / +33.25 / 102.5), tilted 6 deg outward
+[places.middle]
+ids = [3, 4]
+frame = "mittel"              # (-11.5 / 0 / 99.9)
+[places.outer_minus]
+ids = [5, 6]
+frame = "aussen_L"            # (-11.5 / -33.25 / 102.5)
+[places.thumb]
+ids = [7, 8]
+frame = "daumen_R or daumen_L"   # (28.1 / +-25.7 / 30.4), depending on the side
+
+# Right hand = original IDs (index 1/2, middle 3/4, ring 5/6, thumb 7/8).
+[side.R]
+thumb_seat = "+y"
+index = "outer_plus"
+middle = "middle"
+ring = "outer_minus"
+cover = "-y"
+command = "motor1 = a1, motor2 = a2"
+
+# Left hand: mirror image of the right one. The module is rotated instead of mirrored (motor1 and motor2 swap sides,
+# the direction of rotation flips), hence swap + negate - the same rule the original demo uses for the left hand.
+[side.L]
+thumb_seat = "-y"
+index = "outer_minus"
+middle = "middle"
+ring = "outer_plus"
+cover = "+y"
+command = "motor1 = -a2, motor2 = -a1"
+
+# Both hands on one bus (only if needed): left hand IDs + 10 (11-18), as in the original.
+[two_hands_one_bus]
+left_id_offset = 10
+
+# Limits per finger in degrees from the middle position (from the original demos; the MuJoCo model allows +-90 deg
+# per servo). flex f = (a1 - a2) / 2, spread s = (a1 + a2) / 2, before the left-hand swap.
+[limits]
+servo = [-90.0, 90.0]
+flex = [-43.0, 90.0]          # open -35, pointing -40, spread down to -43; fully closed +90
+spread = [-47.0, 47.0]
+calibration = "middle position per servo after assembly; stays valid when the thumb is moved"

@@ -1,0 +1,139 @@
+{
+ "variante": "sym1",
+ "daumen": "R",
+ "G": [
+  [
+   1.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  [
+   0.0,
+   0.994521891,
+   0.104528502,
+   -1.796333218
+  ],
+  [
+   0.0,
+   -0.104528502,
+   0.994521891,
+   3.4
+  ],
+  [
+   0.0,
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "dz": 3.4,
+ "rahmen": {
+  "mittel": [
+   -11.5,
+   0.0,
+   99.9
+  ],
+  "aussen_R": [
+   -11.5,
+   33.25,
+   102.48
+  ],
+  "aussen_L": [
+   -11.5,
+   -33.25,
+   102.48
+  ],
+  "daumen_R": [
+   28.08,
+   25.67,
+   30.38
+  ],
+  "daumen_L": [
+   28.08,
+   -25.67,
+   30.38
+  ]
+ },
+ "volumen_mm3": {
+  "handplatte": 31975,
+  "handwurzel": 40982,
+  "abdeckung": 3722,
+  "original_handplatte": 29062
+ },
+ "huelle_mm": {
+  "handplatte": [
+   -27.0,
+   -47.31,
+   17.2,
+   0.8,
+   47.31,
+   107.48
+  ],
+  "handwurzel": [
+   -27.0,
+   -40.64,
+   0.0,
+   40.55,
+   40.64,
+   20.71
+  ]
+ },
+ "mittelzelle_asymmetrie_mm3": 1270.7,
+ "platte_spiegel_abweichung_mm3": 0.0,
+ "wurzel_spiegel_abweichung_mm3": -0.0,
+ "platte_wurzel_mm3": 2.18,
+ "kollision_neu_mm3": {
+  "mittel SCS0009 / Platte": 0.14,
+  "aussen_R SCS0009 / Platte": 0.05,
+  "aussen_L SCS0009 / Platte": 0.05
+ },
+ "kollision_ort_mm": {},
+ "kollision_original_mm3": {
+  "zeige SCS0009 / Platte": 0.04,
+  "mittel SCS0009 / Platte": 0.14,
+  "ring SCS0009 / Platte": 0.04
+ },
+ "daumen_gegen_freie_seite": {
+  "gegen_abdeckung_mm3": 0.0,
+  "gegen_spiegeldaumen_mm3": 9.63
+ },
+ "daumenschrauben_unten_xy_r": {
+  "R": [
+   [
+    19.45,
+    26.5,
+    32.87
+   ],
+   [
+    -13.74,
+    7.93,
+    15.87
+   ],
+   [
+    23.55,
+    15.16,
+    28.01
+   ]
+  ],
+  "L": [
+   [
+    23.55,
+    -15.16,
+    28.01
+   ],
+   [
+    -13.74,
+    -7.93,
+    15.87
+   ],
+   [
+    19.45,
+    -26.5,
+    32.87
+   ]
+  ]
+ },
+ "daumenschrauben_neigung_grad": 6.0,
+ "wurzel_min_boden_mm": 1.0
+}
