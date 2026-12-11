@@ -67,7 +67,7 @@ See [`generic_hand.toml`](generic_hand.toml).
 
 | File | What |
 |---|---|
-| `cad/step/`, `cad/stl/` | Generic hand plate, generic wrist base, thumb seat cover (export from Fusion follows) |
+| `cad/step/`, `cad/stl/` | `AmazingHand-generic_Hand_Plate`, `AmazingHand-generic_Wrist_Base`, `AmazingHand-generic_Thumb_Seat_Cover` (placeholder). Exported in assembly position (hand coordinates, mm); turn them for printing in your slicer. All other parts: the original files in `/cad` |
 | `hand_analyse.py` | Python (numpy, Pillow). Reads only the original STL and MuJoCo data of this repository and computes the layout → `export/hand_layout.json`, `export/hand_analyse.json` |
 | `hand_build.py`, `hand_shots.py` | Fusion 360 scripts that build the generic parts from the original STEP files and check them. Run inside Fusion: `HAND_DIR = '<path>/generic'; HAND_DAUMEN = 'R'  # or 'L'` and then `exec(open(HAND_DIR + '/hand_build.py', encoding='utf-8').read())` |
 | `export/` | Layout, check results (`hand_sym1_result.json` right, `..._L.json` left), images |
