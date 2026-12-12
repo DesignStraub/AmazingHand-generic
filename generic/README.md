@@ -73,6 +73,16 @@ See [`generic_hand.toml`](generic_hand.toml).
 
 Volumes (mm³): palm shell 28 298, back shell 22 879, wrist base 35 705, hand plate 31 975, cover 2 852, window cap 3 485.
 
+## Materials
+
+| Part | Material |
+|---|---|
+| **Palm shell** | **Flexible (TPU, Filaflex 82A), like the original palm shell.** It wraps around the hand plate and the wrist base, so a rigid print cannot be put on: in Fusion, moving it by just 1 mm in any direction hits the hand plate or the wrist base. Like in the original, it is pulled over the thumb. |
+| Back shell | PLA (comes off to the back) |
+| Window cap, hand plate, wrist base, thumb seat cover | PLA |
+
+Print settings: see Pollen's [3D printing tips](../docs/AmazingHand_3DprintingTips.pdf).
+
 ## Assembly note
 
 Put the window cap into the free window **from the inside** before the palm shell goes on. Its lip sits in the
