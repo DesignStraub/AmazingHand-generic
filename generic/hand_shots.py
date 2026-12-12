@@ -43,6 +43,9 @@ SHOTS = {   # Name: (Auge, Ziel, Bildwinkel, sichtbar: 'alles' | Körpernamen-An
     # freies Daumenfenster mit Fensterdeckel (Seite folgt HAND_DAUMEN: Daumen R → Fenster −y)
     'fensterdeckel': ((300, -560, 150), (12, -38, 42), 11, 'alles', (1300, 1100)),
     'schalen_innen': ((60, 0, 650), (5, 0, 10), 13, ('Handflächenschale', 'Handrückenschale', 'Fensterdeckel', 'Abdeckung'), (1200, 1100)),
+    # Verteiler-Platine in ihren Schienen: von hinten, Rückenschale ab ('finger' = alle Fingermodule)
+    'verteiler': ((-560, -330, 230), (-28, 0, 40), 8, ('Handplatte', 'Handwurzel', 'Abdeckung', 'Verteiler', 'Handflächenschale',
+                                                        'Fensterdeckel', 'finger'), (1300, 1100)),
 }
 if seite == 'L':        # freies Fenster auf +y
     e_, t_, *r_ = SHOTS['fensterdeckel']
@@ -59,7 +62,7 @@ def show(what):
     occs = list(root.occurrences)
     # Vorkommen 0 = Mittelfinger, 1/2 = Außenfinger, 3 = Daumen (Reihenfolge aus hand_build.py; Hilfs-Vorkommen gelöscht)
     for i, o_ in enumerate(occs):
-        o_.isLightBulbOn = what == 'alles' or ('daumen' in what and i == 3)
+        o_.isLightBulbOn = what == 'alles' or 'finger' in what or ('daumen' in what and i == 3)
     for b in root.bRepBodies:
         b.isLightBulbOn = what == 'alles' or any(b.name.startswith(w) for w in what)
 

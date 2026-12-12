@@ -222,7 +222,8 @@ MATTE, GLOSS, ANOD = 'Kunststoff - matt (Schwarz)', 'Kunststoff - glänzend (Wei
 AP_DEF = {'neu': ('Hand Neu Graphit', MATTE, (52, 56, 64)), 'pla': ('Hand PLA Hellgrau', MATTE, (200, 202, 206)),
           'tpu': ('Hand TPU Weiss', GLOSS, (240, 240, 238)), 'servo': ('Hand Servo', MATTE, (32, 34, 40)),
           'metall': ('Hand Metall', ANOD, (190, 192, 196)), 'gelb': ('Hand Messing', ANOD, (225, 190, 110)),
-          'dunkel': ('Hand Dunkel', MATTE, (45, 45, 48)), 'deckel': ('Hand Abdeckung', MATTE, (225, 120, 30))}
+          'dunkel': ('Hand Dunkel', MATTE, (45, 45, 48)), 'deckel': ('Hand Abdeckung', MATTE, (225, 120, 30)),
+          'platine': ('Hand Platine Gruen', MATTE, (40, 120, 70))}
 FARBE = []                           # (Körper, Schlüssel)
 
 
@@ -433,6 +434,11 @@ SCHALEN = globals().get('HAND_SCHALEN', True)
 if SCHALEN:
     exec(open(HERE + '/hand_schalen.py', encoding='utf-8').read())
 
+# ================================================================ Halter für den Bus-Verteiler (Schienen an der Handwurzel)
+VERTEILER = SCHALEN and globals().get('HAND_VERTEILER', True)
+if VERTEILER:
+    exec(open(HERE + '/hand_verteiler.py', encoding='utf-8').read())
+
 # ================================================================ Prüfungen
 status('Prüfungen')
 RES = {'variante': VARIANT, 'daumen': DAUMEN, 'G': G, 'dz': LAY['dz'], 'rahmen': {k: [round(N[k][i][3], 2) for i in range(3)] for k in N}}
@@ -495,10 +501,13 @@ status('Körper anlegen')
 KOERPER = [('Handplatte sym1', plate, 'neu'), ('Handwurzel sym1', wurzel, 'neu')]
 if SCHALEN:
     RES['schalen'] = SCHALEN_RES
-    KOERPER += [('Abdeckung Daumensitz sym1', deckel, 'deckel'), ('Handflächenschale sym1', palm, 'pla'),
+    KOERPER += [('Abdeckung Daumensitz sym1', deckel, 'deckel'), ('Handflächenschale sym1', palm, 'tpu'),   # weich wie im Original
                 ('Handrückenschale sym1', top, 'pla'), (FDECKEL_NAME + ' sym1', fdeckel, 'pla')]
 else:
     KOERPER += [('Abdeckung Daumensitz sym1 (Platzhalter)', deckel, 'deckel')]
+if VERTEILER:
+    RES['verteiler'] = VERTEILER_RES
+    KOERPER += [('Verteiler-Platine 40x40 (Platzhalter)', platine, 'platine')]
 for name, tb, ap in KOERPER:
     b = root.bRepBodies.add(tb)
     b.name = name
@@ -518,4 +527,7 @@ HAND_DONE = {'sekunden': round(time.time() - T0), 'netze': n_mesh, 'farben': '%d
              'asym_mittelzelle': RES['mittelzelle_asymmetrie_mm3']}
 if SCHALEN:
     HAND_DONE['schalen'] = {k: SCHALEN_RES[k] for k in ('kollision_teile_mm3', 'kollision_module_mm3', 'klumpen', 'fehlgeschlagen')}
+if VERTEILER:
+    HAND_DONE['verteiler'] = {k: VERTEILER_RES[k] for k in ('kollision_mm3', 'platine_in_nut_mm3', 'platine_nach_oben_frei_bis_mm',
+                                                             'handwurzel_klumpen', 'rueckenschale_abziehen_mm3')}
 status('fertig ' + json.dumps(HAND_DONE, ensure_ascii=False))

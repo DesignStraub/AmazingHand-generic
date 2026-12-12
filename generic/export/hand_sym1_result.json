@@ -57,7 +57,7 @@
  },
  "volumen_mm3": {
   "handplatte": 31975,
-  "handwurzel": 35705,
+  "handwurzel": 37741,
   "abdeckung": 2852,
   "original_handplatte": 29062
  },
@@ -71,12 +71,12 @@
    107.48
   ],
   "handwurzel": [
-   -27.0,
+   -31.0,
    -34.8,
    0.0,
    33.69,
    34.8,
-   20.71
+   43.9
   ]
  },
  "mittelzelle_asymmetrie_mm3": 1270.7,
@@ -181,5 +181,39 @@
    "innen_0.4": 4.86
   },
   "fehlgeschlagen": []
+ },
+ "verteiler": {
+  "platine_mm": [
+   40.0,
+   40.0,
+   1.6
+  ],
+  "platine_lage_mm": [
+   -28.9,
+   -20.0,
+   18.5,
+   -27.3,
+   20.0,
+   58.5
+  ],
+  "bauteilraum_mm": [
+   -34.9,
+   -18.0,
+   19.5,
+   -28.9,
+   18.0,
+   58.5
+  ],
+  "kollision_mm3": {},
+  "platine_in_nut_mm3": 0.0,
+  "platine_nach_oben_frei_bis_mm": 4,
+  "handwurzel_klumpen": 1,
+  "handwurzel_volumen_mm3": 37741,
+  "halter_volumen_mm3": 2054,
+  "rueckenschale_abziehen_mm3": {
+   "0.5": 0.0,
+   "2": 0.0,
+   "5": 0.0
+  }
  }
 }

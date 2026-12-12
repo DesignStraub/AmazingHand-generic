@@ -19,11 +19,12 @@ LAUF['aufrufe'] += 1
 while LAUF['i'] < len(LAUF['q']) and not LAUF['fehler']:
     _f, _s = LAUF['q'][LAUF['i']]
     LAUF['i'] += 1
-    # Die Zeile „exec(open(HERE + '/hand_schalen.py' …))“ in hand_build.py: hier die Anweisungen von hand_schalen.py einsetzen
-    if isinstance(_s, ast.If) and 'hand_schalen.py' in ast.dump(_s):
+    # Zeilen wie „exec(open(HERE + '/hand_schalen.py' …))“ in hand_build.py: hier die Anweisungen der Datei einsetzen
+    _teil = next((t_ for t_ in ('hand_schalen.py', 'hand_verteiler.py') if isinstance(_s, ast.If) and t_ in ast.dump(_s)), None)
+    if _teil:
         if eval(compile(ast.Expression(_s.test), _f, 'eval'), globals()):
-            _sch = ast.parse(open(HAND_DIR + '/hand_schalen.py', encoding='utf-8').read()).body
-            LAUF['q'][LAUF['i']:LAUF['i']] = [('hand_schalen.py', s) for s in _sch]
+            _sch = ast.parse(open(HAND_DIR + '/' + _teil, encoding='utf-8').read()).body
+            LAUF['q'][LAUF['i']:LAUF['i']] = [(_teil, s) for s in _sch]
         continue
     try:
         exec(compile(ast.Module([_s], []), _f, 'exec'), globals())

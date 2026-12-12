@@ -24,7 +24,8 @@ The original hand has separate parts for the left and the right hand (`R-`/`L-Ha
 - **Generic hand plate:** made from `R-Hand_Plate`: turned, cut at the centre, index half mirrored, new vertical feet.
 - **Generic wrist base** (replaces `Wrist_Interface`): centring spigot Ø 49, bolt circle Ø 42 with 6 × Ø 2.4 in
   pairs at 0°/120°/240° (the original pattern turned by 30°, so it is mirror-symmetric; the `SO-ARM_Interface`
-  still fits), cable hole Ø 20 in the centre, and **two thumb seats**.
+  still fits), cable hole Ø 20 in the centre, **two thumb seats**, and two rails at the back for a small **bus
+  distributor board** (see below).
 - **Re-pluggable thumb.** The thumb is the same finger module. The free seat gets a cover. The cover is the same part on
   both sides.
 - **Generic shells.** Palm shell and back shell are made from `R-Palm_Shell` / `R-Top_Shell`: turned with the hand, the
@@ -70,8 +71,9 @@ See [`generic_hand.toml`](generic_hand.toml).
 | Every part one solid; STL files watertight | yes |
 | Shells: +y half vs. −y half | palm shell 7 mm³ (spread over the whole shell: spline rounding), back shell 0 |
 | Window cap: gap outside / play outwards / play inwards (onto the cover) | 0.30 mm / ~0.15 mm / ~0.25 mm |
+| Distributor rails, board and the room for its parts vs. all parts and all five module places | 0; back shell still comes off to the back |
 
-Volumes (mm³): palm shell 28 298, back shell 22 879, wrist base 35 705, hand plate 31 975, cover 2 852, window cap 3 485.
+Volumes (mm³): palm shell 28 298, back shell 22 879, wrist base 37 741, hand plate 31 975, cover 2 852, window cap 3 485.
 
 ## Materials
 
@@ -81,12 +83,32 @@ Volumes (mm³): palm shell 28 298, back shell 22 879, wrist base 35 705, hand pl
 | Back shell | PLA (comes off to the back) |
 | Window cap, hand plate, wrist base, thumb seat cover | PLA |
 
-Print settings: see Pollen's [3D printing tips](../docs/AmazingHand_3DprintingTips.pdf).
+Print settings: see Pollen's [3D printing tips](../docs/AmazingHand_3DprintingTips.pdf). The wrist base needs supports
+(thumb seats, and the distributor rails stick out 4 mm over its back edge).
 
 ## Assembly note
 
 Put the window cap into the free window **from the inside** before the palm shell goes on. Its lip sits in the
 rebate; below, it rests on the thumb seat cover, so it can move neither in nor out.
+
+## Bus distributor inside the hand
+
+In the original, the 8 servo cables leave the hand at the back and go to a chain of small hub boards outside the hand
+(a small board inside the hand is on Pollen's to-do list). Here the cable hole in the wrist base is partly covered by
+the thumb servo and the seat cover; what is left is about as much as a Ø 10 hole: enough for 3 wires, not for 8 servo
+cables. So the distributor goes **inside the hand**, and only **3 wires (GND, 5 V, data)** go to the arm.
+
+![Distributor board in its rails, seen from the back with the back shell off](export/renders/Hand_sym1_R_verteiler.png)
+
+- **Board:** perfboard **40 × 40 × 1.6 mm** (cut from a common 50 × 70 board) with 9 servo connectors (8 servos + input),
+  all in parallel. It stands upright at the back of the wrist base, between hand plate and back shell
+  (x −28.9…−27.3, y ±20, z 18.5…58.5).
+- **Parts on the back of the board** (towards the back shell), at most **6 mm** high and within **±18 mm** of the centre
+  (the rails cover the edges). With the back shell off you reach every connector.
+- **Rails:** part of the wrist base, so no extra part and no screws. Slot 1.9 mm wide (0.15 mm play per side); the board
+  edge goes 1.8 mm into each rail and stands on a step at z 18.5.
+- **Assembly:** slide the board into the rails from above **before** you screw hand plate and wrist base together.
+  Afterwards the hand plate holds it at the front and the finger modules from above (4 mm play, it stays in the rails).
 
 ## Status: work in progress
 
@@ -102,7 +124,7 @@ rebate; below, it rests on the thumb seat cover, so it can move neither in nor o
 |---|---|
 | `cad/step/`, `cad/stl/` | `AmazingHand-generic_` + `Hand_Plate`, `Wrist_Base`, `Thumb_Seat_Cover`, `Palm_Shell`, `Back_Shell`, `Window_Cap_Right_Hand`, `Window_Cap_Left_Hand`. Exported in assembly position (hand coordinates, mm); turn them for printing in your slicer. All other parts (finger modules): the original files in `/cad` |
 | `hand_analyse.py` | Python (numpy, Pillow). Reads only the original STL and MuJoCo data of this repository and computes the layout, including the shell contours for the new bottom → `export/hand_layout.json`, `export/hand_analyse.json` |
-| `hand_build.py`, `hand_schalen.py`, `hand_shots.py`, `hand_export.py` | Fusion 360 scripts that build the generic parts from the original STEP files (`hand_schalen.py`: shells and window cap, run by `hand_build.py`), check them, take the images and export STEP/STL. Run inside Fusion: `HAND_DIR = '<path>/generic'; HAND_DAUMEN = 'R'  # or 'L'` and then `exec(open(HAND_DIR + '/hand_build.py', encoding='utf-8').read())` (about 80 s) |
+| `hand_build.py`, `hand_schalen.py`, `hand_verteiler.py`, `hand_shots.py`, `hand_export.py` | Fusion 360 scripts that build the generic parts from the original STEP files (`hand_schalen.py`: shells and window cap, `hand_verteiler.py`: distributor rails and a placeholder board, both run by `hand_build.py`), check them, take the images and export STEP/STL. Run inside Fusion: `HAND_DIR = '<path>/generic'; HAND_DAUMEN = 'R'  # or 'L'` and then `exec(open(HAND_DIR + '/hand_build.py', encoding='utf-8').read())` (about 80 s) |
 | `hand_lauf.py` | Runs `hand_build.py` in steps of ~20 s, for script runners with a time limit (e.g. an MCP bridge); see the header of the file |
 | `export/` | Layout, check results (`hand_sym1_result.json` right, `..._L.json` left), images |
 
